@@ -144,7 +144,7 @@ const groups=[
 [['生态与微气候改善空间','植被覆盖率、物种记录丰富度、滨水地表温差','Sentinel-2、GBIF、热红外遥感'],['生态修复机会','硬质地表面积、植被缺口','遥感、土地覆盖数据']]]
 const names=['文化感知','公共生活','生态共生']
 const cards=groups.map((rows,j)=>'<div class="metric m'+j%3+'"><strong>'+names[j%3]+'潜力</strong>'+rows.map(([title,text,source])=>'<h4>'+title+'</h4><p>'+text+'</p><div>建议来源 · '+source+'</div>').join('')+'</div>')
-return '<div id="metricTabs"><button class="dark">基础 P₀</button><button>发展 PΔ</button><button>活力 V</button></div><div class="measure"><h3>基础潜力 P₀</h3><p>已有的历史、地形与桥体条件。除已列出的桥龄外，其余指标待测。</p>'+cards.slice(0,3).join('')+'</div><div class="measure" hidden><h3>发展潜力 PΔ</h3><p>随开放建设、人口服务和生态修复变化。以下六项待测。</p>'+cards.slice(3).join('')+'</div><div class="measure" hidden><h3>公众感知与体验 V</h3><p>近 12 个月 · 小红书、抖音、微博等平台。仅统计与本桥体验相关的去重有效帖，排除纯交通信息。</p><b>V = 0.4A + 0.3I + 0.3D</b><p>尚无可核验帖子样本，三项均缺测，不计算活力及错配分数。</p>'+[['公众关注度 A · 40%','有效帖数、独立发布者数分别标准化后取均值。'],['公众互动度 I · 30%','帖均点赞、收藏、评论数分别标准化后取均值。'],['体验多样度 D · 30%','按帖子实际体验类型的分布计算标准化 Shannon 指数。']].map(([a,b])=>'<div class="metric m1"><strong>'+a+'</strong><p>'+b+'</p></div>').join('')+'</div><div id="context"><h3>潜力参考 · 周边地图记录</h3><p>以下为直线半径内的资源线索，未核验开放状态或步行可达性，不计入活力。</p><div id="controls"></div><div id="plot"></div></div><h3>实地观察提示</h3><p>'+d.note+'</p>'
+return '<div id="metricTabs"><button class="dark">基础 P₀</button><button>发展 PΔ</button><button>活力 V</button></div><div class="measure"><h3>基础潜力 P₀</h3><p>已有的历史、地形与桥体条件。除已列出的桥龄外，其余指标待测。</p>'+cards.slice(0,3).join('')+'</div><div class="measure" hidden><h3>发展潜力 PΔ</h3><p>随开放建设、人口服务和生态修复变化。以下六项待测。</p>'+cards.slice(3).join('')+'</div><div class="measure" hidden><h3>公众感知与体验 V</h3><p>近 12 个月 · 小红书、抖音、微博等平台。仅统计与本桥体验相关的去重有效帖，排除纯交通信息。</p><b>V = 0.4A + 0.3I + 0.3D</b><p>样本统计</p>'+[['公众关注度 A · 40%','有效帖数、独立发布者数分别标准化后取均值。'],['公众互动度 I · 30%','帖均点赞、收藏、评论数分别标准化后取均值。'],['体验多样度 D · 30%','按帖子实际体验类型的分布计算标准化 Shannon 指数。']].map(([a,b])=>'<div class="metric m1"><strong>'+a+'</strong><p>'+b+'</p></div>').join('')+'</div><div id="context"><h3>潜力参考 · 周边地图记录</h3><p>以下为直线半径内的资源线索，未核验开放状态或步行可达性，不计入活力。</p><div id="controls"></div><div id="plot"></div></div><h3>实地观察提示</h3><p>'+d.note+'</p>'
 }
 function setupMetrics(){
 let buttons=detail.querySelectorAll('#metricTabs button')
@@ -161,12 +161,12 @@ selected=i;filter=-1;radius=1500
 scrollTo(0,(i+1)*h);draw()
 let d=data[i],l=layers[i]
 detail.innerHTML='<button class=close onclick="detail.close()">返回地图 ×</button><small>FIELD NOTES　/　'+num(i+1)+'</small><h2>'+d.name+'</h2><article><div><b>'+facts[i]+'</b><p>'+(d.year?d.year+(i===2?' 年试运行':' 年通车')+' · 截至 2026 年约 '+(2026-d.year)+' 年<br>':'')+'<a target="_blank" href="'+sources[i]+'">结构资料 ↗</a>　<a href="https://www.icswb.com/newspaper_article-detail-1839819.html" target="_blank">通车年表 ↗</a></p>'+metrics(d)+'</div></article>'
-setupMetrics();fieldData(i);if(l)renderPlot()
+setupMetrics();fieldData(i);summaryScores(i);if(l)renderPlot()
 else{controls.innerHTML='<p>本地路网未匹配到可核验的同名桥段，周边资源暂缺。缺测不计为零。</p>';plot.innerHTML=''}
 if(!detail.open)detail.showModal();detail.append(boat);mountScene(i);detail.scrollTop=0
 }
 const cats=['文化资源','运动社交','公园植被','住宅小区','停车场','公共厕所','公交地铁','其他服务'],palette=['#b55700','#2352eb','#238049','#842bb8','#065673','#b32b68','#bc3b13','#4d534a']
-const posts=[[[0,2,3,4],'7715847059400438437','2026-12-05','四桥昼夜摄影'],[[8],'7710812938462456546','2026-11-22','桥边露营 · 商业账号']]
+const posts=[[[6],'','微博','橘子洲晚霞摄影','https://weibo.com/2/detail/5347317630895398'],[[9],'','微博','黑石铺江边休憩','https://weibo.com/2/detail/5351758617906710'],[[0,2,3,4],'7715847059400438437','2026-12-05','四桥昼夜摄影'],[[8],'7710812938462456546','2026-11-22','桥边露营 · 商业账号']]
 function fieldData(i){
 let l=layers[i],n=c=>l.pts.filter(p=>p[2]===c).length,homes=l.pts.filter(p=>p[2]===3),reach=homes.filter(p=>p[7]).length
 let panels=detail.querySelectorAll('.measure'),a=panels[0].querySelectorAll('.metric'),b=panels[1].querySelectorAll('.metric')
@@ -179,9 +179,6 @@ add(b[0],'文化资源 '+n(0)+' 条 · 地图步行路径约 '+(l.walk/1000).toF
 add(b[1],'具名小区 '+homes.length+' 个 · '+(homes.length?reach+' 个初步可达':'无小区样本')+'<br>运动社交 '+n(1)+' 条 · 停车场 '+n(4)+' 条 · 公厕 '+n(5)+' 条')
 add(b[2],'公园及植被对象 '+n(2)+' 条，面积与覆盖率待测')
 panels[1].insertAdjacentHTML('beforeend','<p>步行路径仅汇总两端均在圈内的步道、步行街、台阶和小径段，不代表可观景路段。以下地图可查看小区及设施位置。</p>')
-let samples=posts.filter(p=>p[0].includes(i))
-panels[2].querySelectorAll('p')[1].innerHTML=samples.length?'公开检索到抖音样本 1 帖 · 1 个发布账号 · 1 类体验<br><a target="_blank" href="https://www.douyin.com/video/'+samples[0][1]+'">'+samples[0][2]+'　'+samples[0][3]+' ↗</a><br>':'本桥暂无可核验样本。'
-panels[2].querySelectorAll('p')[1].append('2025-12-15 至 2026-12-14 的探索性样本，共 2 条独立视频。多桥帖分别关联，全线去重。未取得可比互动量和完整平台样本，不计算 A、I、D 或 V。')
 }
 function pointName(p){return p[3]||({bench:'座椅',drinking_water:'饮水点',bicycle_parking:'自行车停车点',hospital:'医院',clinic:'诊所',marketplace:'市场',bus_stop:'公交站',subway_entrance:'地铁口',pitch:'运动场',park:'公园'}[p[5]]||cats[p[2]])}
 function safe(s){return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
@@ -401,7 +398,7 @@ function jump(n,instant=false){
 if(geo)return;if(!instant&&detail.querySelector('.crossing'))return
 if(n<0||n>4){
 let to=i+(n<0?-1:1)
-if(to<0||to>10){detail.close();go(0);return}
+if(to>10){comparison();return}if(to<0){detail.close();go(0);return}
 crossing(to,n<0);return
 }
 step=n;photo.hidden=true
@@ -410,7 +407,7 @@ let poses=[[i===6?-.63:-.46,i===6?.88:.64,wide?.84:.84,0,0],[-.8,.55,2.12,-185,0
 let [a,b,z,x,y]=poses[n],k=Math.min(cv.clientWidth/640,(cv.clientHeight-78)/480)*z
 let from=[yaw,pitch,zoom,dx,dy],to=[a,b,z,-k*(x*Math.cos(a)-y*Math.sin(a)),-k*(x*Math.sin(a)+y*Math.cos(a))*Math.sin(b)-cv.clientHeight*(wide?.046:.08)]
 $('#story').innerHTML='<small>0'+(n+1)+'　/　05　 ━━━　'+d.tag+'</small><h3>'+titles[n]+'</h3><p>'+notes[n]+'</p>'
-$('#next').textContent=n<4?'下一景 ↓':i===10?'回到首页 ↺':'下一座 · '+data[i+1].name+' ↓'
+$('#next').textContent=n<4?'下一景 ↓':i===10?'全桥对比 ↗':'下一座 · '+data[i+1].name+' ↓'
 stage.querySelectorAll('#foot div button').forEach((b,j)=>{b.classList.toggle('on',j===n);b.onclick=()=>jump(j)})
 cancelAnimationFrame(anim)
 let t0=performance.now()
@@ -559,4 +556,55 @@ document.addEventListener('pointermove',e=>{boat.hidden=false;boat.style.left=e.
 document.addEventListener('pointerdown',()=>{if(!matchMedia('(prefers-reduced-motion:reduce)').matches)boat.animate([{scale:1},{scale:.65},{scale:1}],{duration:270})})
 menu.addEventListener('close',()=>{if(!detail.open)document.body.append(boat)})
 menu.addEventListener('toggle',()=>{if(menu.open)menu.append(boat)})
+</script>
+<style>
+#compare{width:min(1050px,96vw);max-height:94dvh;overflow:auto}
+#compare button{float:none;width:auto;border:1px solid;border-radius:30px;padding:8px 14px}
+#compare .exit{float:right}
+#compare p{max-width:none;font-size:14px}
+#compare summary{cursor:pointer;font-weight:bold;margin:16px 0}
+#compare table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left;font-size:14px}
+#compare th,#compare td{padding:10px 7px;border-bottom:1px solid #d7d6cd}
+#compare td:first-child{font-weight:bold;cursor:pointer}
+#compare tr:hover{background:#eeeada}
+#compare i{display:inline-block;width:clamp(20px,7vw,95px);height:9px;background:#deded6;border-radius:6px;overflow:hidden;margin-left:6px}
+#compare i b{display:block;height:100%}
+#compare td button{border:none;padding:3px}
+#compare select{padding:8px;border-radius:20px;background:#fffdf4}
+#allview{margin-left:auto;margin-right:9px}
+.score{background:#192821;color:white;border-radius:12px;padding:14px;margin-top:12px;line-height:1.9}
+@media(max-width:760px){#allview,header button{font-size:12px;padding:8px}header .brand small{display:none}}
+</style>
+<dialog id="compare"><button class="exit" onclick="compare.close()">关闭 ×</button><small>XIANG RIVER / 11</small><h2>十一座桥，放在一起看</h2><p>潜力按 1.5 公里范围统计。4 条公开帖子关联 7 座桥，活力样本不足以推断人流或排名。— 表示缺测。</p>
+<select id="sortBy" onchange="rows()"><option>沿江从北到南</option><option>潜力从高到低</option><option>基础潜力从高到低</option><option>发展潜力从高到低</option></select>
+<div style="overflow:auto"><table><thead><tr><th>桥梁 ↗</th><th>潜力 P</th><th>基础 P₀</th><th>发展 PΔ</th><th>活力样本 V*</th><th>关联帖</th><th>可达 / 小区</th></tr></thead><tbody id="ranking"></tbody></table></div>
+<details><summary>怎么计算？查看权重、缺测与样本口径</summary>
+<p>潜力为探索性资源指数。各原始指标用 100 × ln(1+本桥值) / ln(1+11 桥最大值) 压缩极端差异。P₀ 取桥龄和地图桥段两端直距（米）的均值，缺桥龄时仅用直距。距离只反映所选桥段规模，不能代替桥下可用面积。</p>
+<p>PΔ 为文化、公共生活、生态三项均值。文化取文化点数，公共生活取运动社交点数、公共设施总数、步行路径米数、初步可达小区数的标准化均值，生态取公园植被记录数。设施包括停车、公厕、公交地铁和其他服务。无小区样本时略去可达项。P = 30% P₀ + 70% PΔ。地图未收录的点计 0 条，采集稀疏会压低得分。</p>
+<p>正式 V = 40% A + 30% I + 30% D。当前仅展示 V*（样本参考），去掉缺测的互动项后按 4∶3 分配权重。帖数与独立作者数按涉及桥数均摊，分别以 10 为满分阈值换算到百分制后求均值 A。每条样本只有一个主类型，D 使用六类体验的标准化 Shannon 指数（文化、摄影、运动、休憩、社交、自然）。每座有样本的桥仅一条，故样本 D 均为 0。V* 的差别仅来自多桥分摊，不用于判断哪座桥更活跃。</p>
+<p>2025-12-15 至 2026-12-14 · 公开检索，未覆盖完整小红书、微博和抖音数据。露营帖来自商业账号。点桥名查看来源。全部权重与阈值为本项目暂定。</p></details></dialog>
+<script>
+const metricsRaw=layers.map((l,i)=>{
+const n=c=>l.pts.filter(p=>p[2]===c).length
+return [data[i].year?2026-data[i].year:null,l.span,n(0),n(1),n(4)+n(5)+n(6)+n(7),l.walk,n(3)?l.pts.filter(p=>p[2]===3&&p[7]).length:null,n(2)]})
+const scores=metricsRaw.map((v,i)=>{
+const m=a=>a.filter(x=>x!==null).reduce((x,y)=>x+y,0)/a.filter(x=>x!==null).length
+let z=v.map((x,k)=>x===null?null:100*Math.log1p(x)/Math.log1p(Math.max(...metricsRaw.map(r=>r[k]))))
+let base=m(z.slice(0,2)),dev=m([z[2],m(z.slice(3,7)),z[7]]),samples=posts.filter(p=>p[0].includes(i)),a=samples.length?Math.min(100,10*samples.reduce((s,p)=>s+1/p[0].length,0)):null
+return {i,base,dev,p:base*.3+dev*.7,v:a===null?null:4*a/7,a,samples}})
+const fmt=x=>x===null?'—':x.toFixed(1)
+function rows(){
+let key=['','p','base','dev'][sortBy.selectedIndex]
+ranking.innerHTML=[...scores].sort((a,b)=>key?b[key]-a[key]:a.i-b.i).map(({i,p,base,dev,v,samples})=>'<tr><td><button onclick="compare.close();openBridge('+i+');document.querySelector(\'#info\').click()">'+num(i+1)+' '+data[i].name+'</button></td><td>'+fmt(p)+'<i><b style="background:#2455ef;width:'+p+'%"></b></i></td><td>'+fmt(base)+(metricsRaw[i][0]===null?' *':'')+'</td><td>'+fmt(dev)+'</td><td>'+fmt(v)+'</td><td>'+(samples.length||'—')+'</td><td>'+(metricsRaw[i][6]===null?'—':metricsRaw[i][6]+' / '+layers[i].pts.filter(p=>p[2]===3).length)+'</td></tr>').join('')
+}
+function comparison(){rows();compare.showModal();compare.append(boat)}
+compare.onclose=()=>{if(!detail.open)document.body.append(boat)}
+document.querySelector('header button').insertAdjacentHTML('beforebegin','<button id="allview" onclick="comparison()">全桥对比</button>')
+function summaryScores(i){
+let s=scores[i],el=detail.querySelectorAll('.measure')
+el[0].querySelector('h3').textContent+=' · '+fmt(s.base)
+el[1].querySelector('h3').textContent+=' · '+fmt(s.dev)
+el[2].querySelectorAll('p')[1].innerHTML=(s.samples.length?'关联 1 帖 · 1 个账号 · 1 类体验。<br>样本关注度 '+fmt(s.a)+' · 多样度 0 · 互动缺测。<br>'+s.samples.map(p=>'<a target="_blank" href="'+(p[4]||'https://www.douyin.com/video/'+p[1])+'">'+p[2]+' '+p[3]+' ↗</a>').join(''):'没有核验到该桥的体验帖。')+'<br>全线共 4 条独立帖子。V* 为暂定样本指标，正式 V 暂缺。'
+detail.querySelector('#metricTabs').insertAdjacentHTML('beforebegin','<div class="score">潜力 P　'+fmt(s.p)+'　 /　活力 V*　'+fmt(s.v)+'<br><button onclick="comparison()">全桥对比与计算方法 ↗</button></div>')
+}
 </script>
