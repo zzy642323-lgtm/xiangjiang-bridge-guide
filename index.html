@@ -784,14 +784,14 @@ for(let {p,size,xy:[x,y],j} of spots){
 let {val,r}=power(p,size)
 brush.save();brush.translate(x,y);brush.transform(1,.27,-.36,.68,0,0)
 let R=r*pxScale,grad=brush.createRadialGradient(0,0,0,0,0,R)
-grad.addColorStop(0,radColors[j]);grad.addColorStop(.55,radColors[j]+'60');grad.addColorStop(1,radColors[j]+'00')
-brush.globalAlpha=.1+.45*val;brush.fillStyle=grad;brush.fillRect(-R,-R,2*R,2*R);brush.restore()
+grad.addColorStop(0,radColors[j]);grad.addColorStop(.65,radColors[j]+'df');grad.addColorStop(1,radColors[j]+'bb')
+brush.globalAlpha=.63+.35*val;brush.fillStyle=grad;brush.fillRect(-R,-R,2*R,2*R);brush.restore()
 if(R>3){
 g.save();g.translate(x,y);g.transform(1,.27,-.36,.68,0,0)
 g.strokeStyle=['#d56275','#8568bd','#539958'][j]
 g.globalAlpha=(direction<0?.34:.52)*(overview?.65:1)
 g.lineWidth=1.25;g.setLineDash([4,3]);g.beginPath();g.arc(0,0,R,0,Math.PI*2);g.stroke();g.restore()}
-}g.save();g.globalAlpha=direction<0?.10:.13;g.drawImage(haze,0,0,w,h);g.restore()}
+}g.save();g.globalAlpha=direction<0?.21:.26;g.drawImage(haze,0,0,w,h);g.restore()}
 function tooltip(t){
 let {p,j,size}=t,[name,,type]=extra[p[4]],a=power(p,size)
 return (name||pointName(p)+'（地图未命名）')+'\n'+dirs[j]+' · '+cats[p[2]]+(size?' · 约 '+size+' m²':' · 面积待核')+(radiate?'\n模拟半径 '+a.r+' m · 强度 '+Math.round(a.val*100)+'/100'+(flowOn.checked?'\n500 m 内住宅及公交地铁点 '+p.near+' 处':'')+(fameOn.checked&&a.fame?' · 地标或百科收录':''):'')
