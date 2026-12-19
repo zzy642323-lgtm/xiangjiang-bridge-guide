@@ -588,7 +588,7 @@ menu.addEventListener('toggle',()=>{if(menu.open)menu.append(boat)})
 @media(max-width:760px){#allview,header button{font-size:12px;padding:8px}header .brand small{display:none}}
 </style>
 <dialog id="compare"><button class="exit" onclick="compare.close()">关闭 ×</button><small>XIANG RIVER / 11</small><h2>十一座桥，放在一起看</h2><p>潜力按 1.5 公里范围统计。2025-12-18 至 2026-12-18 · 10 桥共 198 条有效小红书桥帖关联。福元路大桥缺测。</p>
-<select id="sortBy" onchange="rows()"><option>沿江从北到南</option><option>潜力从高到低</option><option>基础潜力从高到低</option><option>发展潜力从高到低</option></select>
+<select id="sortBy" onchange="rows()"><option>沿江从北到南</option><option>潜力从高到低</option><option>基础潜力从高到低</option><option>发展潜力从高到低</option><option>较 2026 年潜力提升从高到低</option></select>
 <div style="overflow:auto"><table><thead><tr><th>桥梁 ↗</th><th>潜力 P</th><th>较 2026</th><th>基础 P₀</th><th>发展 PΔ</th><th>活力样本 V</th></tr></thead><tbody id="ranking"></tbody></table></div>
 <details><summary>怎么计算？查看权重、缺测与样本口径</summary>
 <p>潜力为探索性资源指数。面积和路径长度按基准上限（步道最大值加 1000 米，公共及绿地面积最大值分别加 500、5000 平方米）设上限，取比例平方根 × 100。其余原始指标用 100 × ln(1+本桥值) / ln(1+11 桥最大值) 压缩极端差异。P₀ 取桥龄和地图桥段两端直距（米）的均值，缺桥龄时仅用直距。距离只反映所选桥段规模，不能代替桥下可用面积。</p>
@@ -610,8 +610,9 @@ let base=m(z.slice(0,2)),dev=m([z[2],m(z.slice(3,7)),z[7]]),samples=posts.filter
 return {i,base,dev,p:base*.3+dev*.7,v:r.n?.4*a+.3*like+.3*r.d:null,a,like,samples}})
 const fmt=x=>x===null?'—':x.toFixed(1)
 function rows(){
-let key=['','p','base','dev'][sortBy.selectedIndex]
-ranking.innerHTML=[...scores].sort((a,b)=>key?b[key]-a[key]:a.i-b.i).map(({i,p,base,dev,v,samples})=>'<tr><td><button onclick="compare.close();openBridge('+i+');document.querySelector(\'#info\').click()">'+num(i+1)+' '+data[i].name+'</button></td><td>'+fmt(p)+'<i><b style="background:#2455ef;width:'+p+'%"></b></i></td><td>+'+fmt(p-reference[i])+'</td><td>'+fmt(base)+(metricsRaw[i][0]===null?' *':'')+'</td><td>'+fmt(dev)+'</td><td>'+fmt(v)+'</td></tr>').join('')
+let key=['','p','base','dev','increase'][sortBy.selectedIndex]
+const value=s=>key==='increase'?s.p-reference[s.i]:s[key]
+ranking.innerHTML=[...scores].sort((a,b)=>key?value(b)-value(a)||a.i-b.i:a.i-b.i).map(({i,p,base,dev,v,samples})=>'<tr><td><button onclick="compare.close();openBridge('+i+');document.querySelector(\'#info\').click()">'+num(i+1)+' '+data[i].name+'</button></td><td>'+fmt(p)+'<i><b style="background:#2455ef;width:'+p+'%"></b></i></td><td>+'+fmt(p-reference[i])+'</td><td>'+fmt(base)+(metricsRaw[i][0]===null?' *':'')+'</td><td>'+fmt(dev)+'</td><td>'+fmt(v)+'</td></tr>').join('')
 }
 function comparison(){compare.querySelector('h2').textContent=planYear+' · 十一座桥的潜力变化';rows();compare.showModal();compare.append(boat)}
 compare.onclose=()=>{if(!detail.open)document.body.append(boat)}
@@ -705,7 +706,7 @@ function timelineUpdate(i){activeBridge=i;
 yr.textContent=planYear
 let s=scores[i],t=(planYear-2026)/9
 delta.innerHTML=(overview?'全线平均 P　'+fmt(reference.reduce((a,b)=>a+b)/11)+' → '+fmt(scores.reduce((a,b)=>a+b.p,0)/11):'潜力 P　'+changeText(s))+'<br>'+(overview?'45 条规划 · 20 条政策':direction<0?'关联规划 '+records[i].length+' 条 · '+perBridge[i].flat().length+' 条参与模拟':dirs[direction]+'潜力 PΔ　'+fmt(s.parts[direction]))+(!overview&&[0,10].includes(i)?'<br>本桥数据稀疏，增幅仅供测试':'')}
-timeline.oninput=()=>{planYear=+timeline.value;forecast();draw()}
+timeline.oninput=()=>{planYear=+timeline.value;forecast();draw();if(compare.open){rows();compare.querySelector('h2').textContent=planYear+' · 十一座桥的潜力变化'}}
 </script>
 <style>
 body{height:100dvh;overflow:hidden;color:#302d38;background:#faf9f5}
