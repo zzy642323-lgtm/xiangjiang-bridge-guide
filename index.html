@@ -73,6 +73,50 @@ g.save();g.translate(18,0)
 let loop=[[20,-12,45],...Array.from({length:73},(_,j)=>[-10+30*Math.cos(j*Math.PI/36),-68-30*Math.sin(j*Math.PI/36),45-j*.5]),[4,0,7]]
 for(let a of [loop,[[-56,10,45],[-71,144,7]]]){route(a,12,ink);route(a,9,'#fffdf4');route(a,1,orange)}g.restore()
 }
+let supports=[[-160,0,160],[],[-160,-80,80,160],[-160,-86,86,160],[-160,-53,53,160],[-160,-80,80,160],[],[],[],[],[-160,-115,0,115,160]][i]
+if(!supports.length){let n=({1:10,6:21,7:6,8:5,9:11})[i];supports=Array.from({length:n+1},(_,j)=>-160+(i===9?180:320)*j/n);if(i===9)supports.push(72,108,160)}
+function deck(v,w){F([[-175,v,45],[175,v,45],[175,w,45],[-175,w,45]],'#fffef6');F([[-175,w,45],[175,w,45],[175,w,38],[-175,w,38]],'#c9cdc7')}
+if(i===1){deck(-45,-23);for(let v of [-40,-29])L([-175,v,46],[175,v,46],2);for(let u=-170;u<171;u+=6)L([u,-43,46],[u,-26,46])}
+supports.forEach((u,j)=>{
+for(let v of i===1?[-34,-12,12]:[-12,12]){
+beam([u,v,0],[u,v,i===7?14:39],i===6?3:6)
+if(i===7)for(let d of [-1,1])beam([u,v,14],[u+d*17,v,39],5)
+if(i===8)F([[u-28,v,39],[u,v,23],[u+28,v,39]],paper)
+if((i===6||i===9&&j<11)&&j){let p=t=>[u-(u-supports[j-1])*(1-t),v,20+16*4*t*(1-t)];for(let a=0;a<10;a++)beam(p(a/10),p((a+1)/10),2)}
+}})
+deck(-17,17)
+for(let j=-170;j<170;j+=13)L([j,0,45],[j+6,0,45])
+if([0,2,5].includes(i))for(let u of i?[80,-80]:[0]){
+let H=i===0?162:i===2?134:108
+for(let d of [-1,1]){
+for(let v of i===5?[0]:[-16,16])for(let j=1;j<=12;j++)L([u,0,H-j*2],[u+d*j*(i?6.5:13),v,46],.8)
+if(i===5){beam([u+d*15,0,45],[u,0,73],5);beam([u,0,73],[u,0,H],6)}
+else if(!i){let p=[[u,0,5],[u,d*28,68],[u,0,132],[u,0,H]];for(let j=0;j<3;j++)beam(p[j],p[j+1],6)}
+else{let p=t=>[u,d*28*Math.sin(t*Math.PI),87-47*Math.cos(t*Math.PI)];for(let j=0;j<24;j++)beam(p(j/24),p((j+1)/24),5)}
+}}
+if(i===3)for(let v of [-19,19]){
+for(let u of [-86,86]){beam([u,v,4],[u,v,121],6);beam([u,-19,112],[u,19,112],5)}
+let p=t=>[t,v,Math.abs(t)<86?62+56*(t/86)**2:118-71*(Math.abs(t)-86)/74]
+for(let j=-160;j<160;j+=4){L(p(j),p(j+4),2);L(p(j),[j,v,45])}}
+if([4,9,10].includes(i))for(let v of [-17,17])for(let j=i===9?12:1;j<supports.length;j++){
+let a=supports[j-1],b=supports[j],side=i===10&&(j===1||j===4)
+let p=t=>[a+t*(b-a),v*(1-(i===4?.64:0)*Math.sin(t*Math.PI)),side?22+23*(j===1?1-t:t)**2:(i===4?45:22)+(i===4?47:i===9?51:67)*4*t*(1-t)]
+for(let t=0;t<24;t++){let A=p(t/24),B=p((t+1)/24);beam(A,B,3);if(i!==4){let C=[B[0],-v,B[2]];if(t%4===0&&B[2]>54)beam(B,C,2);if(i===10){let D=[A[0],v,A[2]+6];L(D,[B[0],v,B[2]+6],2);L(D,B);L(D,A)}}if(t%2===0)L(A,[A[0],v,45])}}
+for(let j=0;j<3;j++)L([-121+j*94,7,49],[-109+j*94,7,49],5,j===1?ink:orange)
+g.restore()}
+
+
+function channelBridge(i,x,y,k,r){
+g.save();g.translate(x,y);g.scale(k,k)
+let P=([u,v,z])=>[u*Math.cos(r)-v*Math.sin(r),.49*(u*Math.sin(r)+v*Math.cos(r))-z],L=(a,b,t=1,col=ink)=>path([P(a),P(b)],col,t),F=(a,col)=>path(a.map(P),ink,1.2,col)
+function beam(a,b,t){L(a,b,t+2);L(a,b,t,'white')}
+
+if(i===6){
+let route=(a,w,c)=>path(a.map(P),c,w)
+g.save();g.translate(18,0)
+let loop=[[20,-12,45],...Array.from({length:73},(_,j)=>[-10+30*Math.cos(j*Math.PI/36),-68-30*Math.sin(j*Math.PI/36),45-j*.5]),[4,0,7]]
+for(let a of [loop,[[-56,10,45],[-71,144,7]]]){route(a,12,ink);route(a,9,'#fffdf4');route(a,1,orange)}g.restore()
+}
 let supports=[[-160,-100,-24,52,93,134,162],[],[-160,-80,80,160],[-175,-142,-78.42,78.42,142,175],[-160,-53,53,160],[-160,-80,80,160],[],[],[],[],[-160,-115,0,115,160]][i]
 if(!supports.length){let n=({1:10,6:21,7:6,8:5,9:11})[i];supports=Array.from({length:n+1},(_,j)=>-160+(i===9?180:320)*j/n);if(i===9)supports.push(72,108,160)}
 function deck(v,w){F([[-175,v,45],[175,v,45],[175,w,45],[-175,w,45]],'#fffef6');F([[-175,w,45],[175,w,45],[175,w,38],[-175,w,38]],'#c9cdc7')}
@@ -1461,13 +1505,13 @@ const cuts=waterCrossings[i],left=P(cuts[0].slice(1)),right=P(cuts.at(-1).slice(
 let dx=right[0]-left[0],dy=right[1]-left[1],r=Math.atan2(dy,dx),k=Math.hypot(dx,dy)*1.025/350,x=left[0]+dx/2,y=left[1]+dy/2
 if(!vis([x,y],k*200+100))continue
 g.save();g.translate(x,y);g.rotate(r)
-path([[-175*k,0],[175*k,0]],'#f2a8ae',Math.max(2,30*k))
-bridge(i,0,k*45,k,0);g.restore()
-let sign=overview?(i===10?1:i%2?1:-1):1,tx=x+sign*(overview?106:Math.min(160,k*100)),ty=y+(overview?0:54)
+path([[-175*k,0],[175*k,0]],'#f2a8ae',Math.max(2,36*k));
+(i===0||i===3?channelBridge:bridge)(i,0,k*42,k,0);g.restore()
+let sign=overview?(i===10?1:i%2?1:-1):1,tx=x+sign*(overview?106:Math.min(160,k*100)),ty=y+(overview?0:Math.max(50,Math.min(145,Math.max(0,dy*.28)+48*k+16)))
 if(overview)ty=Math.min(h-46,Math.max(65,ty))
 if(i===2&&overview)ty-=5
 if(i===3&&overview)ty+=10;if(overview&&i===0)ty=Math.max(ty,90)
-if(vis([x,y],85)){path([[x,y],[tx,ty]],'#3a3541',1);let rect=tag(tx,ty,num(i+1)+'  '+data[i].name+(!overview&&i===nearest&&islandAccess[i]?'  ·  '+islandAccess[i][0]:''),i);labels.push({x,y,k,i,r,...rect})}}
+if(vis([x,y],85)){path([[x,y],[tx,ty]],'#3a3541',1);let rect=tag(tx,ty,num(i+1)+'  '+data[i].name,i);labels.push({x,y,k,i,r,...rect})}}
 if(!overview&&(direction===-1||direction===0))landmarks.forEach(([name,lon,lat,i],j)=>{
 let [x,y]=P([(lon-112.95)*98000,(28.2-lat)*111000]);if(!vis([x,y]))return
 let cx=x+(j===3?-95:58),cy=y+(j===3?58:-95)
@@ -1509,7 +1553,7 @@ let x=e.clientX,y=e.clientY;tipMap.hidden=true
 if(touchStart&&!overview){focusX=touchStart[2]-(x-touchStart[0])/pxScale;focusY=touchStart[3];slide(touchStart[1]-y);return}
 let t=findTarget(x,y),j=t&&!t.p?t.i:-1
 if(j!==hover){hover=j;draw()}
-let hp=hits2035.find(q=>Math.hypot(q.x-x,q.y-y)<12);if(hp||t?.p){tipMap.hidden=false;tipMap.textContent=hp?hp.code+" · "+hp.n+" · "+hp.title:tooltip(t);tipMap.style.left=Math.max(3,Math.min(w-tipMap.offsetWidth-8,x+14))+"px";tipMap.style.top=Math.max(2,y-tipMap.offsetHeight-12)+"px";}}
+let hp=hits2035.find(q=>Math.hypot(q.x-x,q.y-y)<12);let access=t&&!t.p&&islandAccess[t.i];if(hp||t?.p||access){tipMap.hidden=false;tipMap.textContent=hp?hp.code+" · "+hp.n+" · "+hp.title:access?access[0]+"\n"+access[1]:tooltip(t);tipMap.style.left=Math.max(3,Math.min(w-tipMap.offsetWidth-8,x+14))+"px";tipMap.style.top=Math.max(2,y-tipMap.offsetHeight-12)+"px";}}
 c.onpointercancel=()=>touchStart=null
 c.onpointerup=e=>{
 let a=touchStart;touchStart=null;tipMap.hidden=true
