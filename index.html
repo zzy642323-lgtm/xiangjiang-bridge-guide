@@ -889,7 +889,7 @@ s.parts=sourceParts[i].map((x,j)=>x+(100-x)*.2*(1-Math.exp(-perBridge[i][j].redu
 s.dev=s.parts.reduce((a,b)=>a+b)/3;s.p=(s.base+s.dev)/2
 })
 }
-plan.innerHTML='<button onclick="plan.close()">关闭 ×</button><h2>沿江规划 · 2026—2035</h2><p>依据 2026-12-17《长沙城市规划 × 湘江桥梁》图谱及矩阵，45 条资料、212 条关联。条目按主要作用方向分类，位置指关联桥段。状态沿用资料，未逐项独立核实。</p><select id="planBridge" aria-label="选择桥梁">'+data.map((d,i)=>'<option value="'+i+'">'+d.name+' · '+records[i].length+' 条</option>').join('')+'</select><details><summary>模拟方法与假设</summary><p>在建 0.8、已批 0.65、前期 0.4、草案 0.25、规划 0.2，全线性条目再乘 0.25。已建成、宏观管控、重复目标及推介资料仅作背景。各方向单独求权重和 W。</p><p>方向增量 = (100 − 现状分) × 20% × (1 − exp(−W/2)) × (年份−2026)/9。发展潜力取三个方向均值，基础潜力、活力不变。均匀进度只用于情景测试，不是建设时间表、实测人流或官方预测。另列 20 条政策。P10、P11 在五一广场和潮宗街的更新试验分别给公共、文化方向增加剩余分的 4%，至 2030 年线性完成。其余 T 编号点位展示原矩阵条目，不重复加分。圈为模拟影响范围，按进度从 60 m 扩至 200 m，非施工红线。</p></details><div id="planList"></div>'
+plan.innerHTML='<button onclick="plan.close()">关闭 ×</button><h2>沿江规划 · 2026—2035</h2><p>依据 2026-12-17《长沙城市规划 × 湘江桥梁》图谱及矩阵，45 条资料、212 条关联。条目按主要作用方向分类，位置指关联桥段。状态沿用资料，未逐项独立核实。</p><select id="planBridge" aria-label="选择桥梁">'+data.map((d,i)=>'<option value="'+i+'">'+d.name+' · '+records[i].length+' 条</option>').join('')+'</select><details><summary>模拟方法与假设</summary><p>地图按已有点位的影响系数求和，分区强度不等于桥梁潜力得分。规划落点按项目权重乘模拟进度加入强度，橘子洲两处更新按 0.4 系数、4 年模拟，其他项目按 9 年模拟。模拟半径为 240 加 450 乘新增系数（米）。等值线按距离衰减，规划新增量另以同色加深标示，数量只计现状。落点为示意。</p><p>在建 0.8、已批 0.65、前期 0.4、草案 0.25、规划 0.2，全线性条目再乘 0.25。已建成、宏观管控、重复目标及推介资料仅作背景。各方向单独求权重和 W。</p><p>方向增量 = (100 − 现状分) × 20% × (1 − exp(−W/2)) × (年份−2026)/9。发展潜力取三个方向均值，基础潜力、活力不变。均匀进度只用于情景测试，不是建设时间表、实测人流或官方预测。另列 20 条政策。P10、P11 在五一广场和潮宗街的更新试验分别给公共、文化方向增加剩余分的 4%，至 2030 年线性完成。其余 T 编号点位展示原矩阵条目，不重复加分。圈为模拟影响范围，按进度从 60 m 扩至 200 m，非施工红线。</p></details><div id="planList"></div>'
 function planListUpdate(){
 let i=+planBridge.value
 planList.innerHTML=[0,1,2].map(j=>'<h3 style="border-left:6px solid '+tones[j]+';padding-left:8px">'+dirs[j]+' · '+fmt(sourceParts[i][j])+' → '+fmt(scores[i].parts[j])+'</h3>'+records[i].filter(p=>assigned(p)===j).map(p=>'<details><summary>'+safe(p.id+' '+p.name)+'</summary><p>'+safe(p.status_label+' · '+p.time)+'<br>'+safe(p.zones)+'<br>'+(weight(p)?'模拟权重 '+weight(p).toFixed(3):'背景资料，不加分')+' · <a target="_blank" rel="noopener noreferrer" href="'+encodeURI(p.src_url)+'">来源 ↗</a></p></details>').join('')).join('')
@@ -1430,11 +1430,11 @@ let placed=[]
 for(let k of overview?centers.map((_,z)=>z):[i])for(let [id,j,u,v,n,title] of sites[k]){
 if(direction>=0&&direction!==j)continue
 let poi=layers[k].pts.find(p=>p[3]===n),code=siteID(id),s=siteTime(id),key=k+code
-let [x,y]=P([centers[k][0]+(poi?.[0]??u),centers[k][1]+(poi?.[1]??v)])
+if(shore&&zone(k,poi||[u,v])!==shore)continue;let [x,y]=P([centers[k][0]+(poi?.[0]??u),centers[k][1]+(poi?.[1]??v)])
 if(x<0||x>w||y<0||y>h)continue
 let hit={x,y,i:k,code,n,title};hits2035.push(hit)
 g.save();g.translate(x,y)
-if(radiate){g.save();g.transform(1,.27,-.36,.68,0,0);g.beginPath();g.arc(0,0,(60+140*s)*pxScale,0,7);g.fillStyle=radColors[j]+'69';g.fill();g.strokeStyle='#665a71';g.setLineDash([4,3]);g.stroke();g.restore()}
+if(radiate&&window.circleMode){g.save();g.transform(1,.27,-.36,.68,0,0);g.beginPath();g.arc(0,0,(60+140*s)*pxScale,0,7);g.fillStyle=radColors[j]+'69';g.fill();g.strokeStyle='#665a71';g.setLineDash([4,3]);g.stroke();g.restore()}
 g.beginPath();g.arc(0,0,overview?4:8,0,7);g.fillStyle=radColors[j];g.fill();g.strokeStyle='#393346';g.stroke();g.fillStyle='#393346';g.font='bold 13px Arial';g.fillText('+',-4,4);g.restore()
 if(!showNotes||overview||muted.has(key))continue
 let box=document.createElement('div')
@@ -1524,10 +1524,10 @@ if(!overview&&[0,10].includes(nearest)&&!document.querySelector('#scopeInfo .reg
 shorePanel(scope,key);towers=[];for(let {i,p} of scope){if(shore&&zone(i,p)!==shore)continue;
 let j=groupFor(p);if(direction>=0&&direction!==j||sub>=0&&sub!==p[2])continue
 let xy=P([centers[i][0]+p[0],centers[i][1]+p[1]])
-if(!vis(xy,pxScale*1100))continue
+
 let size=areas[i].sizes[p[4]]||0
 spots.push({i,p,xy,j,size})}
-glow(P);spots.sort((a,b)=>b.size-a.size)
+glow(P,nearest);spots.sort((a,b)=>b.size-a.size)
 for(let {xy:[x,y],j,size,p} of spots){
 let r=overview?1.7:p[5]==="wetland"?9:Math.min(12,3+Math.sqrt(size)*.022)*(direction===-1?1:1.22)
 if(!j)dot(x,y,r,tones[j]);else shape(j===1?[[x,y-r],[x+r,y],[x,y+r],[x-r,y]]:[[x,y-r],[x+r,y+r],[x-r,y+r]],tones[j],'#504358',.8)}
@@ -1552,7 +1552,7 @@ g.beginPath();g.roundRect(a,b,len,26,special?13:4);g.fillStyle=special?'#ffcbce'
 for(let i=0;i<11;i++){
 const cuts=waterCrossings[i],left=P(cuts[0].slice(1)),right=P(cuts.at(-1).slice(1))
 let dx=right[0]-left[0],dy=right[1]-left[1],r=Math.atan2(dy,dx),k=Math.hypot(dx,dy)*1.025/350,x=left[0]+dx/2,y=left[1]+dy/2
-if(!vis([x,y],k*200+100))continue
+if(!vis([x,y],k*200+100))continue;g.save();if(!overview&&i!==nearest)g.globalAlpha=.19
 g.save();g.translate(x,y);g.rotate(r)
 path([[-175*k,0],[175*k,0]],'#f2a8ae',Math.max(2,36*k));
 (i===0||i===3?channelBridge:bridge)(i,0,k*42,k,0);g.restore()
@@ -1560,7 +1560,7 @@ let sign=overview?(i===10?1:i%2?1:-1):1,tx=x+sign*(overview?106:Math.min(160,k*1
 if(overview)ty=Math.min(h-46,Math.max(65,ty))
 if(i===2&&overview)ty-=5
 if(i===3&&overview)ty+=10;if(overview&&i===0)ty=Math.max(ty,90)
-if(vis([x,y],85)){path([[x,y],[tx,ty]],'#3a3541',1);let rect=tag(tx,ty,num(i+1)+'  '+data[i].name,i);labels.push({x,y,k,i,r,...rect})}}
+if(vis([x,y],85)){path([[x,y],[tx,ty]],'#3a3541',1);let rect=tag(tx,ty,num(i+1)+'  '+data[i].name,i);labels.push({x,y,k,i,r,...rect})}g.restore()}
 if(!overview&&(direction===-1||direction===0))landmarks.forEach(([name,lon,lat,i],j)=>{
 let [x,y]=P([(lon-112.95)*98000,(28.2-lat)*111000]);if(!vis([x,y]))return
 let cx=x+(j===3?-95:58),cy=y+(j===3?58:-95)
@@ -1572,7 +1572,7 @@ else{for(let q=0;q<3;q++){let a=q*13-24,b=j===1?Math.sin(q)*12:q*5;shape([[a,-14
 g.restore();let rect=tag(cx,cy+43,name,i,true);landmarkHits.push({x:cx,y:cy,i,name,...rect})})
 
 if(!overview&&(nearest===0||nearest===10)&&direction<0)layers[nearest].ends.slice().sort((a,b)=>a[0]-b[0]).forEach((p,k)=>{let [x,y]=P([centers[nearest][0]+p[0],centers[nearest][1]+p[1]]);g.fillStyle='#42394d';g.font='bold 13px Microsoft YaHei';g.fillText((nearest?['坪塘方向','暮云方向']:['','丁字湾 · 书堂路'])[k],x-45,y+24)})
-window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);notesAt(nearest,P);timelineUpdate(nearest);mapLife(nearest,P,K,d);document.querySelector('#station').textContent=overview?'全线 · 11 座桥':num(nearest+1)+' / 11　'+data[nearest].name
+window.regionPaint?.();notesAt(nearest,P);timelineUpdate(nearest);mapLife(nearest,P,K,d);document.querySelector('#station').textContent=overview?'全线 · 11 座桥':num(nearest+1)+' / 11　'+data[nearest].name
 }
 let flight=0
 window.flyBridge=function(i){
@@ -1781,45 +1781,114 @@ body #halo{top:calc(13% + 72px)}
 #vizMode .ramp i{display:inline-block;width:75%;height:12px;vertical-align:middle;background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 1px),white calc(12.5% - 1px) 12.5%),linear-gradient(90deg,#fffefaee,transparent),var(--ink)}
 body #halo{top:calc(13% + 85px)}
 @media(max-width:760px){body #halo{top:calc(17% + 94px)}}
+#vizMode .regionModes button{font-size:11px;padding:3px 7px}
+body:has(.regionModes:not([hidden])) #halo{margin-top:16px}
 </style>
-<div id="vizMode"><button>分布</button><button>蜂窝</button><button>热力</button><button>等值线</button><button>圈层</button><small></small><div class="ramp">弱 <i></i> 强</div></div>
+<div id="vizMode"><button>分布</button><button>热力</button><button>等值线</button><button>圈层</button><small></small><div class="ramp">弱 <i></i> 强</div></div>
 <script>
 ;(()=>{
 let mode=0,old=glow,bar=document.querySelector('#vizMode')
-function select(i){
-mode=i-1;bar.querySelectorAll('button').forEach((b,j)=>{b.setAttribute('aria-pressed',i===j);b.onclick=()=>select(j)})
-bar.querySelector('small').textContent=['250 m 格 · 顶部为数量 · 分色为类别','高度表示强度 · 颜色表示主导潜力','浅 → 深　辐射由弱到强','辐射强度　10% 起 · 每级 +10%','虚线表示各点估算范围'][i];bar.querySelector('.ramp').hidden=i!==3;draw()
+let units='count'
+const options=document.createElement('div')
+options.className='regionModes'
+options.innerHTML='<button aria-pressed="true">点位数量</button><button aria-pressed="false">辐射强度</button>'
+bar.append(options)
+options.onclick=e=>{if(e.target.tagName!=='BUTTON')return;units=e.target===options.firstChild?'count':'strength';for(let b of options.children)b.setAttribute('aria-pressed',e.target===b);draw()}
+function additions(project,nearest){
+let out=[]
+if(planYear===2026||sub>=0)return out
+for(let i of overview?centers.map((_,i)=>i):[nearest]){
+for(let [id,j,u,v,name] of sites[i]){
+if(direction>=0&&j!==direction)continue
+let record=records[i].find(q=>q.id===siteID(id))
+let value=typeof id==='string'?.4:record?weight(record):0
+if(!value)continue
+let p=layers[i].pts.find(q=>q[3]===name)||[u,v]
+if(shore&&zone(i,p)!==shore)continue
+let val=siteTime(id)*value
+out.push({p,i,j,xy:project([centers[i][0]+p[0],centers[i][1]+p[1]]),sim:{val,r:240+450*val}})
+}}
+return out}
+function regions(project,nearest,points){
+let strength=units==='strength'
+bar.querySelector('small').textContent=strength?planYear+' · 区域强度合计 · 虚线为现状':'现状点位数 · 文化 / 公共 / 生态'
+let groups=new Map()
+for(let t of points){
+let {i,p,j,sim,size}=t
+if(sim&&!strength)continue
+let name=overview?num(i+1):zone(i,p)
+if(!groups.has(name))groups.set(name,{name,x:0,y:0,n:0,base:[0,0,0],change:[0,0,0]})
+let b=groups.get(name)
+b.x+=centers[i][0]+p[0];b.y+=centers[i][1]+p[1];b.n++
+if(sim)b.change[j]+=sim.val
+else b.base[j]+=strength?power(p,size).val:1
 }
-glow=function(project){
+let items=[...groups.values()],peak=Math.max(1,...items.flatMap(b=>b.base.map((v,j)=>v+b.change[j])))
+let small=overview||mobile,width=small?80:126,height=small?85:141
+let used=[]
+let [bx,by]=project(centers[nearest])
+g.save();g.textAlign='center'
+for(let {name,x,y,n,base,change} of items.sort((a,b)=>b.n-a.n)){
+let [cx,cy]=project([x/n,y/n])
+if(cx<-width||cx>w+width||cy<-height||cy>h+height)continue
+let X=Math.max(width/2+6,Math.min(w-width/2-6,cx)),Y=Math.max(6,Math.min(h-height-6,cy-height-25))
+for(let off of [0,-height-12,height+20,2*height,-2*height,3*height,-3*height]){
+let yy=Y+off;if(yy<2||yy+height>h||(!overview&&Math.abs(X-bx)<pxScale*820&&Math.abs(yy+height/2-by)<height/2+84)||used.some(([u,v])=>Math.abs(X-u)<width+5&&Math.abs(yy-v)<height+4))continue
+Y=yy;break}
+used.push([X,Y])
+g.beginPath();g.moveTo(cx,cy);g.lineTo(X,Y+height/2);g.strokeStyle='#675e74';g.lineWidth=1;g.stroke()
+g.beginPath();g.roundRect(X-width/2,Y,width,height,10);g.fillStyle='#fffef9f5';g.fill();g.strokeStyle='#a19aa9';g.stroke()
+g.font='bold '+(small?11:14)+'px system-ui';g.fillStyle='#393348';g.fillText(overview?'桥区 '+name:name,X,Y+17)
+let text=name+' · '+(strength?'强度合计':'点位数')
+for(let j=0;j<3;j++){
+let val=base[j]+change[j],u=X+(j-1)*width*.3,v=Y+height-21,r=width*.078,H=(height-(strength&&!small?70:56))*val/peak
+g.fillStyle=tones[j];g.fillRect(u-r,v-H,2*r,H)
+if(change[j]){let z=v-(height-56)*base[j]/peak;g.fillStyle=['#ec6743','#7355c9','#508b38'][j];g.fillRect(u-r,v-H,2*r,z-v+H);g.setLineDash([2,2]);g.strokeStyle='#393348';g.beginPath();g.moveTo(u-r-2,z);g.lineTo(u+r+2,z);g.stroke();g.setLineDash([])}
+g.fillStyle='#393348';g.font='bold '+(small?10:13)+'px system-ui'
+let label=strength?fmt(val):val
+if(change[j]&&!small){g.fillStyle="#6843a3";g.font="bold 11px system-ui";g.fillText("+"+change[j].toFixed(2),u,v-H-19,width*.3);g.fillStyle="#393348";g.font="bold 13px system-ui"}g.fillText(label,u,v-H-4,width*.29);g.fillText((small?['文','公','生']:['文化','公共','生态'])[j],u,v+15)
+text+='\n'+dirs[j]+' '+label+(change[j]?'（+'+change[j].toFixed(2)+'）':'')
+}
+towers.push({x:X,y:Y+height,r:width/2,H:height-width/2-22,text})
+}
+g.restore()}
+
+function select(i){
+mode=[-1,1,2,3][i];window.circleMode=mode===3;options.hidden=i!==0;bar.querySelectorAll(':scope > button').forEach((b,j)=>{b.setAttribute('aria-pressed',i===j);b.onclick=()=>select(j)})
+bar.querySelector('small').textContent=['250 m 格 · 顶部为数量 · 分色为类别','浅 → 深　辐射由弱到强','辐射强度　10% 起 · 每级 +10%','虚线表示各点估算范围'][i];bar.querySelector('.ramp').hidden=i!==2;draw()
+}
+glow=function(project,nearest){window.regionPaint=null;
 if(!radiate)return
 if(mode===3)return old()
-if(mode===2){
+let points=spots.concat(additions(project,nearest))
+if(mode===-1){window.regionPaint=()=>regions(project,nearest,points);return}
+if(mode===2||mode===1){
 const step=overview?3:6,W=Math.ceil(w/step)+3,H=Math.ceil(h/step)+3
 let colors=['#f77655','#8861eb','#48ab69','#4f87f6']
 let hue=colors[direction<0?3:direction]
 bar.style.setProperty('--ink',hue)
-let cap=(direction<0?'综合':dirs[direction])+'辐射 · 10% 起，每档 10 个百分点'
+let cap=planYear+' · '+(direction<0?'综合':dirs[direction])+(mode===1?'热力':planYear>2026?'辐射 · 加深处含模拟增量':'辐射 · 每档 10%')
 if(bar.querySelector('small').textContent!==cap)bar.querySelector('small').textContent=cap
 g.save();g.globalAlpha=.36;g.fillStyle='#fff';g.fillRect(0,0,w,h);g.restore()
 g.save()
 for(let J of [direction]){
-let f=new Float32Array(W*H)
-for(let {p,size,xy:[x,y],j} of spots){
+let f=new Float32Array(W*H),boost=new Float32Array(W*H)
+for(let {p,size,xy:[x,y],j,sim} of points){
 if(J>=0&&j!==J)continue
-let {r,val}=power(p,size),s=Math.max(4,r*pxScale)
+let {r,val}=sim||power(p,size),s=Math.max(4,r*pxScale)
 for(let a=Math.max(0,Math.floor((y-s)/step)+1);a<=Math.min(H-1,(y+s)/step+1);a++){
 let v=(a-1)*step-y
 for(let b=Math.max(0,Math.floor((x-1.1*s)/step)+1);b<=Math.min(W-1,(x+1.1*s)/step+1);b++){
 let u=(b-1)*step-x,t=1-((.68*u+.36*v)**2+(v-.27*u)**2)/(.7772*s)**2
-if(t>0)f[a*W+b]+=t*t*(.35+.65*val)
+if(t>0){f[a*W+b]+=t*t*(sim?val:(.35+.65*val));if(sim)boost[a*W+b]+=t*t*val}
 }}}
 let img=haze;img.width=W;img.height=H;let ctx=img.getContext('2d'),pixels=ctx.createImageData(W,H),rgb=parseInt(hue.slice(1),16)
 let paths=Array.from({length:8},()=>new Path2D())
 for(let k=0;k<f.length;k++){
 let z=f[k]=1-Math.exp(-.54*Math.sqrt(f[k])),l=Math.min(8,Math.floor(z*10))
 if(!l)continue
-pixels.data.set([rgb>>16,(rgb>>8)&255,rgb&255,[0,5,12,22,36,56,82,115,152][l]],k*4)}
-for(let a=0;a<H-1;a++)for(let b=0;b<W-1;b++){
+pixels.data.set([rgb>>16,(rgb>>8)&255,rgb&255,(mode===1?190*z:[0,5,12,22,36,56,82,115,152][l])+Math.min(65,boost[k]*135)],k*4)}
+if(mode===2)for(let a=0;a<H-1;a++)for(let b=0;b<W-1;b++){
 let k=a*W+b,A=f[k],B=f[k+1],C=f[k+W+1],D=f[k+W],max=Math.min(8,Math.floor(Math.max(A,B,C,D)*10))
 for(let l=Math.floor(Math.min(A,B,C,D)*10)+1;l<=max;l++){
 let t=l/10,x=(b-1)*step,y=(a-1)*step,path=paths[l-1],pts=[]
@@ -1836,62 +1905,7 @@ paths.forEach((path,k)=>{g.globalAlpha=(k%2?.34:.12)+.042*k;g.lineWidth=k%2?1.35
 }
 g.restore();return}
 
-if(mode===-1){
-let hint=(overview?'1 km':'250 m')+' 网格 · 柱顶为点位数 · 柱高按平方根缩放'
-if(bar.querySelector('small').textContent!==hint)bar.querySelector('small').textContent=hint
-let bins=new Map(),step=overview?1000:250
-for(let {p,i,j} of spots){
-let X=Math.floor((centers[i][0]+p[0])/step),Y=Math.floor((centers[i][1]+p[1])/step),key=X+'/'+Y
-if(!bins.has(key))bins.set(key,{xy:[0,0],nums:[0,0,0],names:new Set()})
-let b=bins.get(key);b.xy[0]+=centers[i][0]+p[0];b.xy[1]+=centers[i][1]+p[1];b.nums[j]++;b.names.add(zone(i,p))}
-g.save()
-for(let b of bins.values()){let n=b.nums.reduce((a,b)=>a+b);b.xy=project(b.xy.map(v=>v/n))}
-let r=overview?5:Math.min(14,step*pxScale*.19)
-for(let {xy:[x,y],nums,names} of [...bins.values()].sort((a,b)=>a.xy[1]-b.xy[1])){
-let N=nums.reduce((a,b)=>a+b,0),H=Math.sqrt(N)*(overview?5:23),v=y
-let text=[...names].join(' / ')+' · '+step+' m 网格 · '+N+' 处\n文化 '+nums[0]+'　公共 '+nums[1]+'　生态 '+nums[2]
-towers.push({x,y,r,H,text})
-function face(a,c){g.beginPath();for(let [u,v] of a)g.lineTo(u,v);g.closePath();g.fillStyle=c;g.fill();g.lineWidth=.65;g.strokeStyle='#4d465a90';g.stroke()}
-g.globalAlpha=.88
-nums.forEach((n,j)=>{
-if(!n)return
-let h=n*H/N,t=v-h,d=r*.43
-face([[x-r,v-d],[x,v],[x,t],[x-r,t-d]],tones[j])
-face([[x+r,v-d],[x,v],[x,t],[x+r,t-d]],['#cf6951','#8268b3','#719345'][j])
-face([[x-r,t-d],[x,t],[x+r,t-d],[x,t-2*d]],['#ffd9c9','#e2dcfa','#e2f5c7'][j]);v=t})
-if(!overview||N>=10){
-g.globalAlpha=1;g.textAlign='center';g.font='bold 14px system-ui';g.lineWidth=4;g.strokeStyle='#fffef9';g.strokeText(N,x,v-r-3);g.fillStyle='#30293c';g.fillText(N,x,v-r-3)}
 }
-g.restore();return}
-
-let R=mode===0?Math.max(6,Math.min(24,pxScale*59)):4,dx=R*Math.sqrt(3),dy=R*1.5*.74,grid=new Map()
-for(let {p,size,xy:[x,y],j} of spots){
-let {r,val}=power(p,size),s=Math.max(dx*.85,r*pxScale)
-for(let a=Math.floor((y-s)/dy);a<=(y+s)/dy;a++){
-let Y=a*dy,l=(a&1)*.5
-for(let b=Math.floor((x-s)/dx-l);b<=(x+s)/dx-l;b++){
-let X=(b+l)*dx,u=X-x,v=Y-y,t=1-(((.68*u+.36*v)**2+(v-.27*u)**2)/(.7772*s)**2)
-if(t<=0)continue
-let key=a*100000+b,o=grid.get(key)
-if(!o)grid.set(key,o={X,Y,a,b,f:[0,0,0]})
-o.f[j]+=t*t*(.35+.65*val)
-}}}
-g.save()
-let light=['#ffb6a3','#c5aff1','#b9df8c'],dark=['#ce6759','#7753b5','#51884b']
-for(let o of grid.values()){o.z=1-Math.exp(-.54*Math.sqrt(o.f.reduce((x,y)=>x+y)));o.level=[.2,.45,.7].filter(k=>o.z>=k).length}
-for(let {X,Y,a,b,f,z,level} of [...grid.values()].sort((a,b)=>a.Y-b.Y)){
-if(z<.035)continue
-let j=f.indexOf(Math.max(...f)),H=mode?0:z*R*2.1
-function point(i,h){return [X+Math.sin(i*Math.PI/3)*R,Y+Math.cos(i*Math.PI/3)*R*.74-h]}
-function poly(points,color,alpha){g.beginPath();for(let v of points)g.lineTo(...v);g.closePath();g.globalAlpha=alpha;g.fillStyle=color;g.fill()}
-if(!mode){
-for(let i=-1;i<1;i++)poly([point(i,0),point(i+1,0),point(i+1,H),point(i,H)],dark[j],(.22+.33*z)*(i?.78:1))
-poly([0,1,2,3,4,5].map(i=>point(i,H)),light[j],.14+.52*z)
-g.strokeStyle='white';g.lineWidth=.65;g.stroke()
-}else if(mode===1){g.fillStyle=dark[j];g.globalAlpha=.33*z;g.beginPath();g.arc(X,Y,R*1.25,0,7);g.fill()}
-}
-g.restore()
-}
-select(3)
+select(2)
 })()
 </script>
