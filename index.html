@@ -1523,7 +1523,7 @@ else{for(let q=0;q<3;q++){let a=q*13-24,b=j===1?Math.sin(q)*12:q*5;shape([[a,-14
 g.restore();let rect=tag(cx,cy+43,name,i,true);landmarkHits.push({x:cx,y:cy,i,name,...rect})})
 
 if(!overview&&(nearest===0||nearest===10)&&direction<0)layers[nearest].ends.slice().sort((a,b)=>a[0]-b[0]).forEach((p,k)=>{let [x,y]=P([centers[nearest][0]+p[0],centers[nearest][1]+p[1]]);g.fillStyle='#42394d';g.font='bold 13px Microsoft YaHei';g.fillText((nearest?['坪塘方向','暮云方向']:['','丁字湾 · 书堂路'])[k],x-45,y+24)})
-notesAt(nearest,P);timelineUpdate(nearest);mapLife(nearest,P,K,d);document.querySelector('#station').textContent=overview?'全线 · 11 座桥':num(nearest+1)+' / 11　'+data[nearest].name
+window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);notesAt(nearest,P);timelineUpdate(nearest);mapLife(nearest,P,K,d);document.querySelector('#station').textContent=overview?'全线 · 11 座桥':num(nearest+1)+' / 11　'+data[nearest].name
 }
 let flight=0
 window.flyBridge=function(i){
@@ -1586,4 +1586,140 @@ choose(1)</script><style>
 #stage dialog.lifeNotes p{margin:4px 0 14px}
 #stage dialog.lifeNotes::backdrop{background:#1b222e44}
 @media(max-width:760px){#stage .whyLife{top:68px;left:4%;right:auto;font-size:11px}}
+</style><!--dashboard--><style>
+#compare{width:min(1230px,96vw);background:#faf8f1;color:#302d38}
+#lab{font:14px/1.55 system-ui;color:#302d38;margin:15px 0 28px}
+#lab button,#dim{font:inherit;border:1px solid #cec9c2;border-radius:30px;padding:6px 12px;background:#fffefa;color:#302d38}
+#lab button:hover,#lab button:focus-visible{border-color:#473f5d}
+#lab button[aria-pressed=true]{background:#383148;color:white}
+#lab .pick{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#lab .strip{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#lab input{width:min(300px,52vw);accent-color:#846aba}
+#lab .board{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+#lab section{display:block;position:static;box-sizing:border-box;width:100%;height:auto;margin:0;background:#fffefa;border:1px solid #dfd9d1;border-radius:16px;padding:16px;min-width:0}
+#lab h3{font-size:17px;margin:0 0 4px}
+#lab small{display:block;width:auto;position:static;font:12px/1.6 system-ui;color:#665e71;letter-spacing:0}
+#lab .stat{font-size:22px;letter-spacing:-.6px;display:flex;flex-wrap:wrap;gap:10px 25px;background:#eee9f7;padding:12px 18px;border-radius:14px;margin-top:12px}
+#lab .stat small{display:block}
+#lab svg{display:block;height:auto;position:static;width:100%;margin-top:12px;overflow:visible}
+#lab .hot{display:grid;grid-template-columns:1.55fr repeat(3,1fr);gap:4px;text-align:center;align-items:center;font-size:12px;margin-top:10px}
+#lab .hot span{padding:5px 1px;border-radius:5px;font-variant-numeric:tabular-nums}
+#lab .hot span:nth-child(4n+1){text-align:left}
+#lab [data-row]{cursor:pointer}
+#lab [data-row]:hover{filter:contrast(145%);font-weight:bold}
+#dim{position:fixed;top:16%;right:2%;z-index:4;pointer-events:auto;font:600 13px system-ui;border:1px solid #393346;box-shadow:0 3px 10px #44375420}
+#dim[aria-pressed=true]{color:white;background:#413959}
+@media(max-width:860px){#lab .board{grid-template-columns:1fr}#lab section{padding:10px}#lab .stat{font-size:17px}#dim{top:18%;font-size:11px}#lab button{font-size:12px;padding:5px 8px}}
 </style>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id),lab=document.createElement('div')
+lab.id='lab';$('sortBy').before(lab)
+lab.innerHTML='<div class="strip"><b id="chosen"></b><button id="every">全选</button><button id="pair">双桥示例</button><button id="resetPick">重新选择</button></div><small>点桥名开始自选，再点其他桥加入对比。点击图中数据可单看一座桥。</small><div class="pick"></div><div class="strip"><b id="yearLab"></b><input aria-label="对比年份" type="range" min="2026" max="2035" id="yrLab"><small>潜力随年份推演 · 活力固定为 2026 样本</small></div><div id="graphics"></div>'
+let ids=new Set(data.map((_,i)=>i)),all=()=>new Set(data.map((_,i)=>i))
+const nm=i=>data[i].name.replace('湘江特大桥','').replace('大桥',''),mean=a=>a.length?fmt(a.reduce((x,y)=>x+y,0)/a.length):'—'
+const line=(x,y,X,Y,c='#dedbd5',w=1)=>'<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+c+'" stroke-width="'+w+'"/>'
+const txt=(x,y,v,anc='start',fill='#41384e')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anc+'" fill="'+fill+'">'+v+'</text>'
+const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="white"/>'
+const svg=(h,b)=>'<svg viewBox="0 0 470 '+h+'" font-size="13" font-family="system-ui">'+b+'</svg>'
+const card=(n,t,d,b)=>'<section><h3>'+n+'　'+t+'</h3><small>'+d+'</small>'+b+'</section>'
+const group=(i,title,b)=>'<g data-row="'+i+'"><title>'+data[i].name+' · '+title+'</title>'+b+'</g>'
+const violet='#8064ba',orange='#de7058',green='#509572',neutral='#b4a9c3'
+const heat=(a,heads,fn,cols)=>'<div class="hot"><span>桥梁</span>'+heads.map(t=>'<b>'+t+'</b>').join('')+a.map(s=>'<span data-row="'+s.i+'">'+nm(s.i)+'</span>'+fn(s).map((v,j)=>'<span data-row="'+s.i+'" style="background:'+(v===null?'#eee':cols[j]+Math.round(35+v*1.9).toString(16))+'">'+fmt(v)+'</span>').join('')).join('')+'</div>'
+function render(){
+let a=scores.filter(s=>ids.has(s.i)),valid=a.filter(s=>s.v!==null)
+$('chosen').textContent='已选 '+a.length+' / 11'
+$('yrLab').value=planYear;$('yearLab').textContent=planYear+' 年'
+lab.querySelector('.pick').innerHTML=data.map((b,i)=>'<button data-id="'+i+'" aria-pressed="'+ids.has(i)+'">'+num(i+1)+' '+nm(i)+'</button>').join('')
+$('compare').querySelector('h2').textContent='湘江桥梁对比 · '+planYear
+for(let tr of $('ranking').children)tr.hidden=!ids.has(Number(tr.cells[0].innerText.trim().slice(0,2))-1)
+if(!a.length){$('graphics').innerHTML='<p>选择两座或更多桥梁开始对比。</p>';return}
+const bars=(fn,cols,scale=100)=>svg(29*a.length+30,[0,.5,1].map(v=>line(76+280*v,16,76+280*v,29*a.length+22)+txt(76+280*v,12,Math.round(scale*v*10)/10,'middle')).join('')+a.map((s,j)=>{
+let y=35+j*29,vals=fn(s),b=txt(0,y+4,nm(s.i))
+if(vals.includes(null))return b+txt(390,y+4,'缺测')
+let xs=vals.map(v=>76+280*v/scale)
+b+=line(xs.length===1?76:xs[0],y,xs.at(-1),y,xs.length===1?cols[0]:'#bcb2c4',xs.length===1?9:3)
+xs.forEach((x,k)=>b+=dot(x,y,6,cols[k]))
+return group(s.i,vals.map(fmt).join(' / '),b+txt(465,y+4,vals.map(fmt).join(' / '),'end'))}).join(''))
+let plot='',spotsUsed=[]
+for(let v=0;v<=100;v+=25){let x=40+v*4,y=270-2.45*v;plot+=line(x,25,x,270)+line(40,y,440,y)+txt(x,290,v,'middle')+txt(32,y+4,v,'end')}
+plot+=txt(40,14,'活力 V ↑')+txt(440,309,'潜力 P →','end')
+for(let s of valid){
+let x=40+s.p*4,y=270-s.v*2.45,X=x,Y=y
+for(let k=0;k<18&&spotsUsed.some(([u,v])=>Math.hypot(X-u,Y-v)<25);k++){X=x+Math.cos(k*2.4)*(27+2*k);Y=y+Math.sin(k*2.4)*(27+2*k)}
+spotsUsed.push([X,Y]);plot+=group(s.i,'P '+fmt(s.p)+' · V '+fmt(s.v),line(x,y,X,Y,'#645572')+dot(x,y,4,violet)+dot(X,Y,12,violet)+txt(X,Y+4,num(s.i+1),'middle','white'))}
+const top=valid.length?svg(315,plot):'<p>所选桥梁暂无活力样本</p>'
+let max=Math.max(1,...a.map(s=>s.p-reference[s.i]))
+let blocks=card('01','潜力与活力分布','编号对应上方桥梁 · 悬停看分数 · 缺测不入图',top)+card('02','潜力与活力逐桥对照','紫色为潜力 P，橙色为活力 V · 分数各自标准化',bars(s=>[s.p,s.v],[violet,orange]))
+blocks+=card('03','基础与发展潜力','灰紫为固定基础 P₀，绿色为发展 PΔ',bars(s=>[s.base,s.dev],[neutral,green]))+card('04','发展潜力分项','按列读分数 · 颜色越深，得分越高',heat(a,dirs,s=>s.parts,tones))
+blocks+=card('05','较 2026 年提升','模拟潜力增量 · 单位为分 · 横轴按所选最大值缩放',bars(s=>[s.p-reference[s.i]],[green],Math.ceil(max)))+card('06','活力分项','A 关注度 40% · I 互动度 30% · D 多样度 30%',heat(a,['关注 A','互动 I','多样 D'],s=>s.v===null?[null,null,null]:[s.a,s.like,red[s.i].d],['#c5b5e9','#f5af96','#a4d4aa']))
+blocks+=card('07','帖子体验构成','文化 / 公共 / 生态 · 仅含三类主标签，右侧为篇数',svg(a.length*29+8,a.map((s,k)=>{let y=17+k*29,t=red[s.i].tags,sum=t.reduce((x,y)=>x+y),x=76,b=txt(0,y+4,nm(s.i));if(!sum)return b+txt(410,y+4,'缺测');t.forEach((v,j)=>{let w=v/sum*270;b+=line(x,y,x+w,y,tones[j],15);x+=w});return group(s.i,t.join(' / '),b+txt(464,y+4,t.join(' / '),'end'))}).join('')))+card('08','样本覆盖','有效小红书帖子 / 独立作者 · 单位为篇、人',bars(s=>s.v===null?[null,null]:[red[s.i].n,red[s.i].u],[orange,violet],30))
+$('graphics').innerHTML='<div class="stat"><div>'+mean(a.map(s=>s.p))+'<small>平均潜力 P</small></div><div>'+mean(valid.map(s=>s.v))+'<small>平均活力 V · '+valid.length+' 座有效</small></div><div>+'+mean(a.map(s=>s.p-reference[s.i]))+'<small>较 2026 平均提升</small></div></div><div class="board">'+blocks+'</div><h3>逐桥明细</h3>'
+}
+const original=rows;rows=function(){original();render()}
+$('every').onclick=()=>{ids=all();rows()}
+$('pair').onclick=()=>{ids=new Set([activeBridge,activeBridge===6?8:6]);rows()}
+$('resetPick').onclick=()=>{ids.clear();rows()}
+lab.querySelector('.pick').onclick=e=>{let b=e.target.closest('button');if(!b)return;let i=+b.dataset.id;if(ids.size===11)ids.clear();if(ids.has(i))ids.delete(i);else ids.add(i);rows()}
+$('graphics').onclick=e=>{let b=e.target.closest('[data-row]');if(b){ids=new Set([+b.dataset.row]);rows()}}
+$('yrLab').oninput=e=>{timeline.value=e.target.value;timeline.oninput()}
+$('allview').textContent='图表对比'
+})()
+</script><!--relief--><style>
+#vizMode{position:fixed;right:2%;top:13%;z-index:4;background:#fffefa;border:1px solid #40364d;padding:4px;border-radius:14px;pointer-events:auto;text-align:center;box-shadow:0 3px 10px #44375420}
+#vizMode button{font:bold 13px system-ui;border:none;background:transparent;padding:6px 10px;border-radius:10px;color:#40364d}
+#vizMode button[aria-pressed=true]{background:#40364d;color:white}
+#vizMode small{display:block;font:11px/22px system-ui;color:#655875}
+body #halo{top:calc(13% + 72px)}
+@media(max-width:760px){#vizMode{top:17%;max-width:150px}#vizMode button{font-size:11px;padding:4px}#vizMode small{font-size:10px;line-height:14px}body #halo{top:calc(17% + 72px)}}
+</style>
+<div id="vizMode"><button>蜂窝</button><button>热力</button><button>等值线</button><button>圈层</button><small></small></div>
+<script>
+;(()=>{
+let mode=0,old=glow,bar=document.querySelector('#vizMode')
+function select(i){
+mode=i;bar.querySelectorAll('button').forEach((b,j)=>{b.setAttribute('aria-pressed',i===j);b.onclick=()=>select(j)})
+bar.querySelector('small').textContent=['高度表示强度 · 颜色表示主导潜力','浅 → 深　辐射由弱到强','相对强度　20% / 45% / 70%','虚线表示各点估算范围'][i];draw()
+}
+glow=function(){
+if(!radiate)return
+if(mode===3)return old()
+let R=mode===0?Math.max(6,Math.min(24,pxScale*59)):4,dx=R*Math.sqrt(3),dy=R*1.5*.74,grid=new Map()
+for(let {p,size,xy:[x,y],j} of spots){
+let {r,val}=power(p,size),s=Math.max(dx*.85,r*pxScale)
+for(let a=Math.floor((y-s)/dy);a<=(y+s)/dy;a++){
+let Y=a*dy,l=(a&1)*.5
+for(let b=Math.floor((x-s)/dx-l);b<=(x+s)/dx-l;b++){
+let X=(b+l)*dx,u=X-x,v=Y-y,t=1-(((.68*u+.36*v)**2+(v-.27*u)**2)/(.7772*s)**2)
+if(t<=0)continue
+let key=a*100000+b,o=grid.get(key)
+if(!o)grid.set(key,o={X,Y,a,b,f:[0,0,0]})
+o.f[j]+=t*t*(.35+.65*val)
+}}}
+g.save()
+let light=['#ffb6a3','#c5aff1','#b9df8c'],dark=['#ce6759','#7753b5','#51884b']
+for(let o of grid.values()){o.z=1-Math.exp(-.54*Math.sqrt(o.f.reduce((x,y)=>x+y)));o.level=[.2,.45,.7].filter(k=>o.z>=k).length}
+for(let {X,Y,a,b,f,z,level} of [...grid.values()].sort((a,b)=>a.Y-b.Y)){
+if(z<.035)continue
+let j=f.indexOf(Math.max(...f)),H=mode?0:z*R*2.1
+function point(i,h){return [X+Math.sin(i*Math.PI/3)*R,Y+Math.cos(i*Math.PI/3)*R*.74-h]}
+function poly(points,color,alpha){g.beginPath();for(let v of points)g.lineTo(...v);g.closePath();g.globalAlpha=alpha;g.fillStyle=color;g.fill()}
+if(!mode){
+for(let i=-1;i<1;i++)poly([point(i,0),point(i+1,0),point(i+1,H),point(i,H)],dark[j],(.22+.33*z)*(i?.78:1))
+poly([0,1,2,3,4,5].map(i=>point(i,H)),light[j],.14+.52*z)
+g.strokeStyle='white';g.lineWidth=.65;g.stroke()
+}else if(mode===1){g.fillStyle=dark[j];g.globalAlpha=.33*z;g.beginPath();g.arc(X,Y,R*1.25,0,7);g.fill()}
+else if(level){
+poly([0,1,2,3,4,5].map(i=>point(i,0)),light[j],.1*level)
+let k=a&1
+;[[1,k],[0,1],[-1,k],[-1,k-1],[0,-1],[1,k-1]].forEach(([da,db],i)=>{
+if((grid.get((a+da)*100000+b+db)?.level||0)>=level)return
+g.beginPath();g.moveTo(...point(i,0));g.lineTo(...point(i+1,0));g.strokeStyle=dark[j];g.globalAlpha=.85;g.lineWidth=1.25;g.stroke()})
+}}
+g.restore()
+}
+select(0)
+})()
+</script>
+
