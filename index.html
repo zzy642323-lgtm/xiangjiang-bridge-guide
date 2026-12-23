@@ -1556,7 +1556,7 @@ else{for(let q=0;q<3;q++){let a=q*13-24,b=j===1?Math.sin(q)*12:q*5;shape([[a,-14
 g.restore();let rect=tag(cx,cy+43,name,i,true);landmarkHits.push({x:cx,y:cy,i,name,...rect})})
 
 if(!overview&&(nearest===0||nearest===10)&&direction<0)layers[nearest].ends.slice().sort((a,b)=>a[0]-b[0]).forEach((p,k)=>{let [x,y]=P([centers[nearest][0]+p[0],centers[nearest][1]+p[1]]);g.fillStyle='#42394d';g.font='bold 13px Microsoft YaHei';g.fillText((nearest?['坪塘方向','暮云方向']:['','丁字湾 · 书堂路'])[k],x-45,y+24)})
-window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);notesAt(nearest,P);timelineUpdate(nearest);mapLife(nearest,P,K,d);document.querySelector('#station').textContent=overview?'全线 · 11 座桥':num(nearest+1)+' / 11　'+data[nearest].name
+window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);window.drawColumns?.(P,nearest);notesAt(nearest,P);timelineUpdate(nearest);mapLife(nearest,P,K,d);document.querySelector('#station').textContent=overview?'全线 · 11 座桥':num(nearest+1)+' / 11　'+data[nearest].name
 }
 let flight=0
 window.flyBridge=function(i){
@@ -1762,7 +1762,7 @@ body #halo{top:calc(13% + 72px)}
 @media(max-width:760px){#vizMode{top:17%;max-width:150px}#vizMode button{font-size:11px;padding:4px}#vizMode small{font-size:10px;line-height:14px}body #halo{top:calc(17% + 72px)}}
 
 #vizMode .ramp{font-size:10px;color:#544965;line-height:12px}
-#vizMode .ramp i{display:inline-block;width:75%;height:12px;vertical-align:middle;background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 1px),white calc(12.5% - 1px) 12.5%),linear-gradient(90deg,#fffefaee,transparent),linear-gradient(#ed927d 33%,#947cd5 33% 66%,#89b76b 66%)}
+#vizMode .ramp i{display:inline-block;width:75%;height:12px;vertical-align:middle;background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 1px),white calc(12.5% - 1px) 12.5%),linear-gradient(90deg,#fffefaee,transparent),var(--ink)}
 body #halo{top:calc(13% + 85px)}
 @media(max-width:760px){body #halo{top:calc(17% + 94px)}}
 </style>
@@ -1779,12 +1779,17 @@ if(!radiate)return
 if(mode===3)return old()
 if(mode===2){
 const step=overview?3:6,W=Math.ceil(w/step)+3,H=Math.ceil(h/step)+3
-let colors=['#e77861','#896acc','#6ea54a']
+let colors=['#f77655','#8861eb','#48ab69','#4f87f6']
+let hue=colors[direction<0?3:direction]
+bar.style.setProperty('--ink',hue)
+let cap=(direction<0?'综合':dirs[direction])+'辐射 · 10% 起，每档 10 个百分点'
+if(bar.querySelector('small').textContent!==cap)bar.querySelector('small').textContent=cap
+g.save();g.globalAlpha=.36;g.fillStyle='#fff';g.fillRect(0,0,w,h);g.restore()
 g.save()
-for(let J of direction<0?[2,1,0]:[direction]){
+for(let J of [direction]){
 let f=new Float32Array(W*H)
 for(let {p,size,xy:[x,y],j} of spots){
-if(j!==J)continue
+if(J>=0&&j!==J)continue
 let {r,val}=power(p,size),s=Math.max(4,r*pxScale)
 for(let a=Math.max(0,Math.floor((y-s)/step)+1);a<=Math.min(H-1,(y+s)/step+1);a++){
 let v=(a-1)*step-y
@@ -1792,12 +1797,12 @@ for(let b=Math.max(0,Math.floor((x-1.1*s)/step)+1);b<=Math.min(W-1,(x+1.1*s)/ste
 let u=(b-1)*step-x,t=1-((.68*u+.36*v)**2+(v-.27*u)**2)/(.7772*s)**2
 if(t>0)f[a*W+b]+=t*t*(.35+.65*val)
 }}}
-let img=haze;img.width=W;img.height=H;let ctx=img.getContext('2d'),pixels=ctx.createImageData(W,H),rgb=parseInt(colors[J].slice(1),16)
+let img=haze;img.width=W;img.height=H;let ctx=img.getContext('2d'),pixels=ctx.createImageData(W,H),rgb=parseInt(hue.slice(1),16)
 let paths=Array.from({length:8},()=>new Path2D())
 for(let k=0;k<f.length;k++){
 let z=f[k]=1-Math.exp(-.54*Math.sqrt(f[k])),l=Math.min(8,Math.floor(z*10))
 if(!l)continue
-pixels.data.set([rgb>>16,(rgb>>8)&255,rgb&255,[0,9,17,28,42,59,80,105,134][l]],k*4)}
+pixels.data.set([rgb>>16,(rgb>>8)&255,rgb&255,[0,5,12,22,36,56,82,115,152][l]],k*4)}
 for(let a=0;a<H-1;a++)for(let b=0;b<W-1;b++){
 let k=a*W+b,A=f[k],B=f[k+1],C=f[k+W+1],D=f[k+W],max=Math.min(8,Math.floor(Math.max(A,B,C,D)*10))
 for(let l=Math.floor(Math.min(A,B,C,D)*10)+1;l<=max;l++){
@@ -1810,8 +1815,8 @@ if(pts.length===4&&((A+B+C+D)/4>=t)!=(A>=t))pts.unshift(pts.pop())
 for(let i=0;i<pts.length;i+=2){path.moveTo(...pts[i]);path.lineTo(...pts[i+1])}
 }}
 ctx.putImageData(pixels,0,0);g.globalAlpha=1;g.drawImage(img,-1.5*step,-1.5*step,W*step,H*step)
-g.strokeStyle=colors[J];g.lineCap='round'
-paths.forEach((path,k)=>{g.globalAlpha=.3+.065*k;g.lineWidth=k%2?1.25:.7;g.stroke(path)})
+g.strokeStyle=hue;g.lineCap='round'
+paths.forEach((path,k)=>{g.globalAlpha=(k%2?.34:.12)+.042*k;g.lineWidth=k%2?1.35:.75;g.stroke(path)})
 }
 g.restore();return}
 
